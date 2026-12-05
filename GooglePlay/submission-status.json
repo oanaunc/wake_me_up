@@ -92,7 +92,7 @@
   "pendingRevision": {
     "versionName": "1.0",
     "versionCode": 3,
-    "status": "Signed local build; awaiting Play Console submission",
+    "status": "Release saved and ready to send for review",
     "submitted": false,
     "bundle": {
       "package": "com.oanarinaldi.wakemeup",
@@ -109,7 +109,9 @@
       "phoneEmulatorTestsPassed": 7,
       "releaseLint": "passed",
       "aabSignature": "verified"
-    }
+    },
+    "releasePreview": "https://play.google.com/console/u/0/developers/8359156760975569195/app/4973065070220225662/tracks/4697389803168780382/releases/2/review",
+    "track": "production"
   },
   "publicListing": "https://play.google.com/store/apps/details?id=com.oanarinaldi.wakemeup"
 }

@@ -71,14 +71,15 @@
   "pendingRevision": {
     "build": "3",
     "uploadedAtLocal": "2026-12-05 18:58",
-    "status": "Processed; awaiting App Review submission",
+    "status": "Build selected and video attached; China mainland compliance required before resubmission",
     "submitted": false,
     "reviewAttachment": "WakeMeUp-Build3-Reviewer.mp4",
-    "reviewAttachmentUploaded": false,
+    "reviewAttachmentUploaded": true,
     "validation": {
       "unitTestsPassed": 23,
       "nativeComparisonSimulator": "passed",
       "externalBetaFeedbackCollected": false
-    }
+    },
+    "testFlightBuildID": "e18e6a72-a612-4110-b866-7a3b0d803cc5"
   }
 }
