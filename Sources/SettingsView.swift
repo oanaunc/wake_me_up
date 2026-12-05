@@ -61,7 +61,7 @@ struct SettingsView: View {
                 .onAppear {bedtime=Calendar.current.date(from:DateComponents(hour:store.saved.bedtimeHour,minute:store.saved.bedtimeMinute)) ?? .now}
                 .sheet(isPresented:$sharing) {if let exportURL {JournalShareSheet(url:exportURL)}}
                 .sheet(isPresented:$plus) { PlusView() }.manageSubscriptionsSheet(isPresented:$manage)
-                .confirmationDialog("Clear all sunrise entries on this device?",isPresented:$clear,titleVisibility:.visible) { Button("Clear journal",role:.destructive) { store.clearJournal() } } message: { Text("Your alarms and Apple subscription remain active. This removes the local journal and streak.") }
+                .confirmationDialog("Clear sunrise entries and comparisons?",isPresented:$clear,titleVisibility:.visible) { Button("Clear journal",role:.destructive) { store.clearJournal() } } message: { Text("This removes your local journal, streak, and wake-up comparisons.") }
         }
     }
 }

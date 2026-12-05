@@ -65,6 +65,51 @@ final class WakeUITests: XCTestCase {
         app.buttons["Sunrises"].firstMatch.tap()
         XCTAssertFalse(app.staticTexts["Your first sunrise is waiting."].exists)
     }
+    @MainActor func testNativeAlarmLogsWakeComparison() async throws {
+        guard ProcessInfo.processInfo.environment["WAKE_ALARM_TEST"] == "1" else {
+            throw XCTSkip("Run WakeAlarmIntegration for a real scheduled alarm.")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-welcomed", "YES", "-alarm-integration", "-comparison-integration"]
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.buttons["add-first-alarm"].tap()
+        app.buttons["Save"].tap()
+        if springboard.buttons["Allow"].waitForExistence(timeout: 3) { springboard.buttons["Allow"].tap() }
+
+        let comparison = app.buttons["wake-comparison"]
+        reveal(comparison, in: app)
+        comparison.tap()
+        let start = app.buttons["comparison-start"]
+        reveal(start, in: app)
+        start.tap()
+        XCTAssertTrue(app.staticTexts["0 of 6 mornings logged"].waitForExistence(timeout: 3))
+        capture(app, "comparison-start")
+        XCUIDevice.shared.press(.home)
+
+        let systemAction = springboard.buttons["Start moving"]
+        XCTAssertTrue(systemAction.waitForExistence(timeout: 30))
+        capture(springboard, "comparison-alarm")
+        systemAction.tap()
+        XCTAssertTrue(app.staticTexts["WAKE-UP COMPARISON"].waitForExistence(timeout: 10))
+        app.buttons["start-guided"].tap()
+        let save = app.buttons["save-sunrise"]
+        XCTAssertTrue(save.waitForExistence(timeout: 45))
+        reveal(save, in: app)
+        save.tap()
+        XCTAssertTrue(app.staticTexts["1 of 6 mornings logged"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Next route · Light and stretch"].exists)
+        capture(app, "comparison-first-morning")
+
+        let example = app.buttons["comparison-example"]
+        reveal(example, in: app)
+        example.tap()
+        XCTAssertTrue(app.staticTexts["comparison-example-label"].waitForExistence(timeout: 3))
+        capture(app, "comparison-example-results")
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Morning log"].exists)
+        capture(app, "comparison-morning-log")
+    }
     @MainActor func testSubscriptionPurchaseAndRestore() throws {
         guard ProcessInfo.processInfo.environment["WAKE_STOREKIT_TEST"] == "1" else { throw XCTSkip("Run WakeStoreKit from Xcode to enable local StoreKit testing.") }
         let session=try SKTestSession(configurationFileNamed:"WakeProducts")

@@ -29,7 +29,8 @@ struct HomeView: View {
                     #endif
                     if sizeClass == .regular {
                         HStack(alignment: .top, spacing: 24) { sunriseCard.frame(maxWidth: .infinity); alarmSection.frame(maxWidth: .infinity) }
-                    } else { sunriseCard; alarmSection }
+                        WakeComparisonLink()
+                    } else { sunriseCard; WakeComparisonLink(); alarmSection }
                     NavigationLink {MorningToolsView()} label: {
                         HStack {Label("Morning tools",systemImage:"moon.zzz");Spacer();Text("Naps · days off · bedside").font(.caption);Image(systemName:"chevron.right")}
                             .font(.subheadline.bold()).foregroundStyle(Dawn.ink).dawnCard(Dawn.green)

@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-06",
+  "updated": "2026-12-05",
   "package": "com.oanarinaldi.wakemeup",
   "versionName": "1.0",
   "versionCode": 2,
-  "status": "production-in-review",
+  "status": "published",
   "submitted": true,
   "consoleAppCreated": true,
   "consoleAppId": "4973065070220225662",
@@ -54,7 +54,6 @@
   },
   "foregroundAlarmVideo": "https://drive.google.com/file/d/10rsTZnOZyg0_W12gxG859bPLfL5Xst_5/view?usp=drivesdk",
   "pending": [
-    "Google Play production review decision",
     "Verify the live Play Billing purchase lifecycle on a configured Play test installation"
   ],
   "physicalDeviceVerification": "Not performed; emulator validation is not a physical alarm, camera or motion pass.",
@@ -89,5 +88,28 @@
     "resetTime": "Not specified by Google in this message",
     "evidence": "GooglePlay/weekly-creation-limit.jpg",
     "resolved": "2026-11-06"
-  }
+  },
+  "pendingRevision": {
+    "versionName": "1.0",
+    "versionCode": 3,
+    "status": "Signed local build; awaiting Play Console submission",
+    "submitted": false,
+    "bundle": {
+      "package": "com.oanarinaldi.wakemeup",
+      "versionName": "1.0",
+      "versionCode": 3,
+      "sha256": "1bd7eb0b57d228335d7022918fc37da53ca378eadc501f7323bbaa6c0450f19a",
+      "bytes": 31789092,
+      "billingPublicKeyConfigured": true,
+      "reviewAccessConfigured": true,
+      "candidateOnly": false
+    },
+    "validation": {
+      "coreTestsPassed": 10,
+      "phoneEmulatorTestsPassed": 7,
+      "releaseLint": "passed",
+      "aabSignature": "verified"
+    }
+  },
+  "publicListing": "https://play.google.com/store/apps/details?id=com.oanarinaldi.wakemeup"
 }

@@ -22,6 +22,6 @@ function nextFire(a,after=Date.now()){
 function occurrences(a,after=Date.now(),count=14){let out=[],at=after;for(let i=0;i<count;i++){let next=nextFire(a,at);if(!next)break;out.push(next);at=next;if(a.scheduleMode==='dated'||a.scheduleMode==='weekly'&&!a.weekdays.length)break}return out}
 function streak(records,now=Date.now()){let days=new Set(records.map(x=>localDate(x.date)));let c=new Date(day(now));if(!days.has(localDate(c)))c.setDate(c.getDate()-1);let n=0;while(days.has(localDate(c))){n++;c.setDate(c.getDate()-1)}return n}
 const normalize=x=>x.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-const blank=()=>({welcomed:false,alarms:[],sunrises:[],presets:[],destinations:[],importedTones:[],wakeChecks:[],soundEnabled:true,ritualVolume:.55,hideStreak:false,sleepGoalHours:8,bedtimeEnabled:false,bedtimeHour:22,bedtimeMinute:0,session:null});
+const blank=()=>({welcomed:false,alarms:[],sunrises:[],comparisons:[],presets:[],destinations:[],importedTones:[],wakeChecks:[],soundEnabled:true,ritualVolume:.55,hideStreak:false,sleepGoalHours:8,bedtimeEnabled:false,bedtimeHour:22,bedtimeMinute:0,session:null});
 const api={uid,day,localDate,step,alarm,nextFire,occurrences,streak,normalize,blank};root.Core=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -48,7 +48,10 @@ enum AlarmService {
             schedules = [.relative(.init(time:.init(hour:alarm.hour,minute:alarm.minute),repeats:recurrence))]
         }
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-alarm-integration") { schedules = [.fixed(Date.now.addingTimeInterval(15))] }
+        if ProcessInfo.processInfo.arguments.contains("-alarm-integration") {
+            let delay: TimeInterval = ProcessInfo.processInfo.arguments.contains("-comparison-integration") ? 25 : 15
+            schedules = [.fixed(Date.now.addingTimeInterval(delay))]
+        }
         #endif
         guard !schedules.isEmpty else { throw WakeError.message("Choose a future alarm date.") }
         do {
@@ -56,7 +59,7 @@ enum AlarmService {
                 let snooze = alarm.snoozeMinutes > 0
                 let first = alarm.steps.first?.mission ?? alarm.mission
                 let button = AlarmButton(text:snooze ? "Snooze" : "Start moving",textColor:.white,systemImageName:snooze ? "zzz" : first.symbol)
-                let alert = AlarmPresentation.Alert(title:LocalizedStringResource(stringLiteral:"\(alarm.label) · \(first.title)"),secondaryButton:button,secondaryButtonBehavior:snooze ? .countdown : .custom)
+                let alert = AlarmPresentation.Alert(title:LocalizedStringResource(stringLiteral:alarm.label),secondaryButton:button,secondaryButtonBehavior:snooze ? .countdown : .custom)
                 let countdown = snooze ? AlarmPresentation.Countdown(title:"A few more minutes") : nil
                 let attributes = AlarmAttributes(presentation:AlarmPresentation(alert:alert,countdown:countdown),metadata:WakeMetadata(alarmID:alarm.id.uuidString),tintColor:Color.orange)
                 let date:Date

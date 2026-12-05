@@ -31,7 +31,7 @@ struct MorningView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     HStack {
-                        Text(session.practice ? "A LITTLE PRACTICE" : "YOUR MORNING RITUAL").font(.caption.bold()).tracking(2).foregroundStyle(Dawn.orange)
+                        Text(session.practice ? "A LITTLE PRACTICE" : session.comparisonSide == nil ? "YOUR MORNING RITUAL" : "WAKE-UP COMPARISON").font(.caption.bold()).tracking(2).foregroundStyle(Dawn.orange)
                         Spacer()
                         Button { muted.toggle(); if muted { audio.stop() } else if started { audio.play(tone:session.alarm.tone,enabled:store.soundEnabled,volume:store.ritualVolume,gentle:session.alarm.gentleSound) } } label: { Image(systemName: muted ? "speaker.slash" : "speaker.wave.2").frame(width: 44,height: 44) }.accessibilityLabel(muted ? "Unmute music" : "Mute music")
                         Button { if finished { dismiss() } else { exit = true } } label: { Image(systemName: "xmark").frame(width: 44,height: 44) }.accessibilityLabel("Exit ritual")

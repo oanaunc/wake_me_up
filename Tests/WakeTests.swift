@@ -84,6 +84,77 @@ final class WakeTests: XCTestCase {
 }
 
 extension WakeTests {
+    @MainActor func testWakeComparisonPersistsBalancedAlarmRunsAndAppliesChosenRoute() async throws {
+        let client = FakeAlarms()
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "store.json")
+        var store = WakeStore(storageURL: url, alarmClient: client, observe: false)
+        let alarm = WakeAlarm()
+        let saved = await store.saveAlarm(alarm, plus: false)
+        XCTAssertTrue(saved)
+        let alternate = WakeRoute.starters[0]
+        store.startComparison(alarmID: alarm.id, other: alternate)
+        let id = try XCTUnwrap(store.saved.comparisons.first?.id)
+        store.begin(alarm, practice: true)
+        XCTAssertTrue(store.complete(try XCTUnwrap(store.session), mood: "Bright"))
+        store.abandon()
+        store.session = nil
+        XCTAssertEqual(store.saved.comparisons.first?.mornings.count, 0)
+
+        for day in 1...6 {
+            let started = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: day - 7, to: .now))
+            store.begin(alarm, practice: false, at: started)
+            let session = try XCTUnwrap(store.session)
+            XCTAssertEqual(session.steps.map(\.mission), day.isMultiple(of: 2) ? alternate.steps.map(\.mission) : alarm.steps.map(\.mission))
+            if day == 1 {
+                store = WakeStore(storageURL: url, alarmClient: client, observe: false)
+                store.begin(alarm, practice: false)
+                XCTAssertEqual(store.session?.id, session.id)
+            }
+            if day == 2 { store.abandon() }
+            else { XCTAssertTrue(store.complete(session, mood: "Okay")) }
+            store.session = nil
+            if day == 1 {
+                store.begin(alarm, practice: false, at: started)
+                XCTAssertNil(store.session?.comparisonSide)
+                store.abandon()
+                store.session = nil
+            }
+        }
+        let comparison = try XCTUnwrap(store.saved.comparisons.first)
+        XCTAssertEqual(comparison.logged, 6)
+        XCTAssertFalse(comparison.isActive)
+        XCTAssertEqual(comparison.mornings.filter { $0.side == .second }.map(\.outcome), [.leftEarly, .finished, .finished])
+        client.failNext = true
+        let failed = await store.applyComparisonRoute(.second, comparisonID: id)
+        XCTAssertFalse(failed)
+        XCTAssertEqual(store.alarms.first?.hour, alarm.hour)
+        XCTAssertEqual(store.alarms.first?.route, alarm.route)
+        let applied = await store.applyComparisonRoute(.second, comparisonID: id)
+        XCTAssertTrue(applied)
+        XCTAssertEqual(store.alarms.first?.route, alternate.steps)
+        XCTAssertEqual(client.scheduled[alarm.id]?.tone, alarm.tone)
+    }
+
+    func testWakeComparisonMedianExcludesAdaptedAndAbandonedRoutes() {
+        let today = date(2026, 12, 1)
+        var comparison = WakeComparison(alarmID: UUID(), alarmLabel: "Work", first: WakeRoute.starters[0], second: WakeRoute.starters[1])
+        for (index, seconds) in [30, 60, 90, 150, 42].enumerated() {
+            let started = calendar.date(byAdding: .day, value: index, to: today)!
+            let id = UUID()
+            let original = comparison.recordStart(sessionID: id, at: started, calendar: calendar)!
+            if index == 2 { comparison.recordExit(sessionID: id) }
+            else {
+                let steps = index == 4 ? [RitualStep(mission: .stretch)] : original.steps
+                comparison.recordEnd(sessionID: id, steps: steps, finishedAt: started.addingTimeInterval(Double(seconds)), mood: "Okay")
+            }
+        }
+        XCTAssertEqual(comparison.medianSeconds(.first), 30)
+        XCTAssertEqual(comparison.medianSeconds(.second), 105)
+        XCTAssertEqual(comparison.mornings.last?.outcome, .adapted)
+    }
+
     func testNextTimeOverrideReplacesRatherThanAddsOccurrence() {
         var alarm=WakeAlarm();alarm.weekdays=Array(1...7);alarm.hour=7;alarm.minute=0
         alarm.nextOverride=date(2026,10,7,6)

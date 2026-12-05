@@ -3,7 +3,7 @@
   "appName": "Wake Me Up: Move & Rise",
   "version": "1.0",
   "build": "2",
-  "status": "Waiting for Review",
+  "status": "Rejected",
   "submissionID": "cce954de-0797-43e4-a951-abbe792326eb",
   "submittedAtLocal": "2026-10-06 14:12",
   "timezone": "Europe/Bucharest",
@@ -11,7 +11,7 @@
   "reviewAttachment": "WakeMeUp-Build2-Demo.mp4",
   "revision": {
     "build": "2",
-    "status": "Waiting for Review",
+    "status": "Rejected",
     "appReviewResponseSent": true,
     "externalBetaFeedbackCollected": false,
     "hardwareChecksComplete": false,
@@ -23,7 +23,7 @@
     "testFlightURL": "https://appstoreconnect.apple.com/teams/54f57056-d9bb-4a38-aad1-31c9a6ba5707/apps/6819282141/testflight/ios/56a67188-9e0e-4489-bd4c-df5dfbba187a",
     "selectedInVersionDraft": true,
     "draftVersion": "1.0",
-    "appStoreVersionStatus": "Waiting for Review",
+    "appStoreVersionStatus": "Rejected",
     "originalReviewSubmissionStatus": "Rejected app association removed to include the app with its first subscriptions in the new draft; original rejection and response retained locally.",
     "reviewResponseFile": "AppStore/Review/ReviewerResponse.json",
     "reviewResponseAttachment": "WakeMeUp-Build2-Demo.mp4",
@@ -41,7 +41,12 @@
     "submissionItemCount": 4,
     "submissionProof": "AppStore/Review/Build2WaitingForReview.jpg",
     "originalRejectedItemRemovedForCombinedSubmission": true,
-    "testingClaims": "Completed development tests only. No claim of 20 external testers or positive user feedback was submitted."
+    "testingClaims": "Completed development tests only. No claim of 20 external testers or positive user feedback was submitted.",
+    "rejectedAtLocal": "2026-10-12 23:16",
+    "rejectionGuidelines": [
+      "4.3 Spam",
+      "4.2.6 App Generation Services"
+    ]
   },
   "previousSubmissions": [
     {
@@ -62,5 +67,18 @@
       ],
       "rejectionReasonSummary": "Apple described duplicate or insufficiently distinct functionality/content and requested answers to nine questions. Its message did not state that simultaneous submissions caused rejection."
     }
-  ]
+  ],
+  "pendingRevision": {
+    "build": "3",
+    "uploadedAtLocal": "2026-12-05 18:58",
+    "status": "Processed; awaiting App Review submission",
+    "submitted": false,
+    "reviewAttachment": "WakeMeUp-Build3-Reviewer.mp4",
+    "reviewAttachmentUploaded": false,
+    "validation": {
+      "unitTestsPassed": 23,
+      "nativeComparisonSimulator": "passed",
+      "externalBetaFeedbackCollected": false
+    }
+  }
 }

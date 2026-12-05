@@ -18,8 +18,9 @@ struct SavedWake: Codable {
     var bedtimeHour=22, bedtimeMinute=0
     var sleepGoalHours=8.0
     var presets:[RoutePreset] = []
+    var comparisons: [WakeComparison] = []
     init() {}
-    enum CodingKeys:String,CodingKey {case alarms,sunrises,soundEnabled,pendingAlarmID,pendingSession,destinations,importedTones,wakeChecks,plannedThrough,ritualVolume,hideStreak,bedtimeEnabled,bedtimeHour,bedtimeMinute,sleepGoalHours,presets}
+    enum CodingKeys:String,CodingKey {case alarms,sunrises,soundEnabled,pendingAlarmID,pendingSession,destinations,importedTones,wakeChecks,plannedThrough,ritualVolume,hideStreak,bedtimeEnabled,bedtimeHour,bedtimeMinute,sleepGoalHours,presets,comparisons}
     init(from decoder:any Decoder) throws {
         self.init();let c=try decoder.container(keyedBy:CodingKeys.self)
         alarms=try c.decodeIfPresent([WakeAlarm].self,forKey:.alarms) ?? []
@@ -38,6 +39,7 @@ struct SavedWake: Codable {
         bedtimeMinute=try c.decodeIfPresent(Int.self,forKey:.bedtimeMinute) ?? 0
         sleepGoalHours=try c.decodeIfPresent(Double.self,forKey:.sleepGoalHours) ?? 8
         presets=try c.decodeIfPresent([RoutePreset].self,forKey:.presets) ?? []
+        comparisons = try c.decodeIfPresent([WakeComparison].self, forKey: .comparisons) ?? []
     }
 }
 struct MorningSession:Identifiable,Codable {
@@ -48,6 +50,7 @@ struct MorningSession:Identifiable,Codable {
     var stepIndex=0
     var completedSteps:[CompletedStep] = []
     var startedAt=Date()
+    var comparisonSide: RouteSide?
     init(alarm:WakeAlarm,practice:Bool) {self.alarm=alarm;self.practice=practice;steps=alarm.steps}
     var currentStep:RitualStep {steps[min(stepIndex,steps.count-1)]}
     var isLastStep:Bool {stepIndex == steps.count-1}
@@ -174,6 +177,9 @@ final class WakeStore {
         do {
             try alarmClient.cancel(alarm.id)
             var updated = saved; updated.alarms.removeAll { $0.id == alarm.id }; updated.plannedThrough[alarm.id.uuidString]=nil
+            for index in updated.comparisons.indices where updated.comparisons[index].alarmID == alarm.id && updated.comparisons[index].isActive {
+                updated.comparisons[index].end()
+            }
             for check in updated.wakeChecks.filter({$0.alarmID == alarm.id}) {try alarmClient.cancel(check.id)}
             updated.wakeChecks.removeAll {$0.alarmID == alarm.id}
             try commit(updated)
@@ -194,12 +200,33 @@ final class WakeStore {
         alarm.tone=parent.tone == "Surprise" ? "FirstLight" : parent.tone
         return alarm
     }
-    func begin(_ alarm: WakeAlarm, practice: Bool) {
+    func begin(_ alarm: WakeAlarm, practice: Bool, at date: Date = .now) {
         guard session == nil else { return }
-        if !practice { do { try alarmClient.stop(alarm.id) } catch { self.error = "Use the system Stop control if the alarm is still sounding." } }
-        if !practice, let pending=saved.pendingSession, pending.alarm.id == alarm.id {session=pending}
-        else {session=MorningSession(alarm:alarm,practice:practice)}
-        if !practice { var value = saved; value.pendingAlarmID = alarm.id; value.pendingSession=session; do { try commit(value) } catch { self.error = "Ritual recovery could not be saved: \(error.localizedDescription)" } }
+        var incoming = MorningSession(alarm: alarm, practice: practice)
+        if practice { session = incoming; return }
+        do { try alarmClient.stop(alarm.id) }
+        catch { self.error = "Use the system Stop control if the alarm is still sounding." }
+        if let pending = saved.pendingSession, pending.alarm.id == alarm.id {
+            session = pending
+            return
+        }
+        var value = saved
+        if let previous = value.pendingSession {
+            for index in value.comparisons.indices { value.comparisons[index].recordExit(sessionID: previous.id) }
+        }
+        incoming.startedAt = date
+        if let index = value.comparisons.firstIndex(where: { $0.alarmID == alarm.id && $0.isActive }),
+           let route = value.comparisons[index].recordStart(sessionID: incoming.id, at: date) {
+            incoming.steps = route.steps
+            incoming.comparisonSide = value.comparisons[index].mornings.last?.side
+        }
+        value.pendingAlarmID = alarm.id
+        value.pendingSession = incoming
+        do { try commit(value); session = incoming }
+        catch {
+            session = MorningSession(alarm: alarm, practice: false)
+            self.error = "Ritual recovery could not be saved: \(error.localizedDescription)"
+        }
     }
     func resumePending() {
         if let route=UserDefaults.standard.string(forKey:"pendingPractice") {
@@ -228,9 +255,13 @@ final class WakeStore {
         do {
             var updated = saved
             updated.pendingAlarmID = nil; updated.pendingSession=nil
+            let now = Date.now
+            for index in updated.comparisons.indices {
+                updated.comparisons[index].recordEnd(sessionID: session.id, steps: session.steps, finishedAt: now, mood: mood)
+            }
             // Re-opening the same alarm cannot add duplicate credit for a morning.
             if !updated.sunrises.contains(where: { $0.alarmID == session.alarm.id && Calendar.current.isDateInToday($0.date) }) {
-                var record=Sunrise(alarmID:session.alarm.id,mission:session.alarm.mission,amount:session.alarm.target,mood:mood)
+                var record=Sunrise(alarmID:session.alarm.id,mission:session.steps[0].mission,amount:session.steps[0].target,mood:mood)
                 record.steps=session.completedSteps
                 record.durationSeconds=max(0,Date.now.timeIntervalSince(session.startedAt))
                 updated.sunrises.append(record)
@@ -240,9 +271,15 @@ final class WakeStore {
         } catch { self.error = "Morning not saved: \(error.localizedDescription)"; return false }
     }
     func setSound(_ enabled: Bool) { var value = saved; value.soundEnabled = enabled; do { try commit(value) } catch { self.error = error.localizedDescription } }
-    func abandon() { var value = saved; value.pendingAlarmID = nil; value.pendingSession=nil; do { try commit(value) } catch { self.error = error.localizedDescription } }
+    func abandon() {
+        guard let session, !session.practice else { return }
+        var value = saved
+        value.pendingAlarmID = nil; value.pendingSession = nil
+        for index in value.comparisons.indices { value.comparisons[index].recordExit(sessionID: session.id) }
+        do { try commit(value) } catch { self.error = error.localizedDescription }
+    }
     func clearJournal() {
-        var value=saved;value.sunrises=[]
+        var value=saved;value.sunrises=[];value.comparisons=[]
         do {for check in value.wakeChecks {try alarmClient.cancel(check.id)};value.wakeChecks=[];try commit(value)}
         catch {self.error=error.localizedDescription}
     }
@@ -368,6 +405,42 @@ final class WakeStore {
     }
     func addTone(_ tone:ImportedTone) {var updated=saved;updated.importedTones.append(tone);do {try commit(updated)} catch {self.error="The sound could not be saved."}}
     func savePreset(name:String,steps:[RitualStep]) {var updated=saved;updated.presets.append(RoutePreset(name:String(name.prefix(48)),steps:steps));do {try commit(updated)} catch {self.error="The route could not be saved."}}
+    var comparisonAlarms: [WakeAlarm] { alarms.filter { $0.enabled && !$0.isOneShot && !$0.isNap } }
+
+    func startComparison(alarmID: UUID, other: WakeRoute) {
+        guard !busy, !saved.comparisons.contains(where: \.isActive),
+              let alarm = comparisonAlarms.first(where: { $0.id == alarmID }),
+              !other.steps.isEmpty else { return }
+        let first = WakeRoute(name: "Current route", steps: alarm.steps)
+        guard first.differs(from: other) else { return }
+        var value = saved
+        value.comparisons.append(WakeComparison(alarmID: alarm.id, alarmLabel: alarm.label, first: first, second: other))
+        do { try commit(value) } catch { self.error = "The comparison could not be saved." }
+    }
+
+    func endComparison(_ id: UUID) {
+        guard !busy, let index = saved.comparisons.firstIndex(where: { $0.id == id && $0.isActive }) else { return }
+        var value = saved
+        value.comparisons[index].end()
+        do { try commit(value) } catch { self.error = "The comparison could not be ended." }
+    }
+
+    func applyComparisonRoute(_ side: RouteSide, comparisonID: UUID) async -> Bool {
+        guard !saved.comparisons.contains(where: \.isActive),
+              let comparison = saved.comparisons.first(where: { $0.id == comparisonID }),
+              comparison.logged > 0,
+              var alarm = alarms.first(where: { $0.id == comparison.alarmID }) else { return false }
+        let validDestinations = Set(destinations.map(\.id))
+        alarm.route = comparison.route(side).steps.map { step in
+            var step = step
+            if let id = step.destinationID, !validDestinations.contains(id) { step.destinationID = nil }
+            return step
+        }
+        guard let first = alarm.route.first else { return false }
+        alarm.mission = first.mission
+        alarm.target = first.target
+        return await saveAlarm(alarm, plus: false)
+    }
     func setPreferences(volume:Double? = nil,hideStreak:Bool? = nil,sleepHours:Double? = nil) {
         var updated=saved
         if let volume {updated.ritualVolume=min(1,max(0.05,volume))}

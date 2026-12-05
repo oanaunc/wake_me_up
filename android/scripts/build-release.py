@@ -12,7 +12,7 @@ if not env['WAKE_PLAY_PUBLIC_KEY'] and not candidate:raise SystemExit('Add this 
 review_code=c.get('reviewAccessCode','')
 if not candidate and not review_code:raise SystemExit('Set reviewAccessCode in the local signing configuration for Play review.')
 env['WAKE_REVIEW_ACCESS_DIGEST']=base64.b64encode(hashlib.sha256(review_code.encode()).digest()).decode() if review_code and not candidate else ''
-version_code=2
+version_code=3
 env.setdefault('JAVA_HOME','/Applications/Android Studio.app/Contents/jbr/Contents/Home');env.setdefault('ANDROID_HOME',str(pathlib.Path.home()/'Library/Android/sdk'))
 subprocess.run([str(project/'gradlew'),'-p',str(project),':app:testDebugUnitTest',':app:lintRelease',':app:assembleRelease',':app:bundleRelease'],env=env,check=True)
 folder=root/'output/android/release';folder.mkdir(exist_ok=True,parents=True)

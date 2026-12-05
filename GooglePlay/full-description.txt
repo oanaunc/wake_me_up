@@ -1,5 +1,8 @@
 Wake Me Up turns a morning alarm into a short route from waking to doing something for your day. Choose up to five steps: a focus task, comfortable movement, and a destination or small real-world action.
 
+Compare two wake-up routes
+Choose a repeating alarm and compare its current route with a preset or saved routine across six mornings. See how often you finished each route as planned, the median time from opening to saving, and your optional mood. Keep either route for that alarm. Try the labeled example or practice the second route before starting. Practice stays outside your real results.
+
 BUILD YOUR MORNING ROUTE
 Thirteen challenges include push-ups, squats, dance, marching, stretch, breathing, sun taps, typed maths, memory sequences, a typed intention, a barcode or QR destination, letting in light, and preparing a drink. Reorder steps, save reusable routes, or start with a gentle, focus, or joyful preset. Camera push-up and phone motion estimates are optional. Guided counting and comfortable alternatives remain available.
 

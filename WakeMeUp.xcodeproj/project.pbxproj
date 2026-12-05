@@ -7,9 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		035B15F985E166E9E1D313CD /* WakeComparisonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DFA47D2A6F6DBBAC3D2340E /* WakeComparisonView.swift */; };
 		06DB8375F433886F4A8E6939 /* MorningGroove.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 1FFA4861481823A46AD9F75D /* MorningGroove.m4a */; };
 		09430B04F7F8337B494B5CDD /* RoutinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06288D264C745C58E5EB1C90 /* RoutinesView.swift */; };
 		0B8942B9664356260F2BEABA /* WakeMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E6F2B614B4535CE1B2E5C4 /* WakeMetadata.swift */; };
+		0E1C67056F1F899B1C1C1CB0 /* WakeComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16109634E1F4E1B84A9DAA7E /* WakeComparison.swift */; };
 		0E5FAB0A848E0C34429E20DD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B4DF38390102C0868D8C10 /* Models.swift */; };
 		1161F83CEEB48229F3FAFC5A /* FocusMissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7A216272C7C6A4F483A18B /* FocusMissions.swift */; };
 		16874EE3C3AD5A5C700B82CE /* CodeScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E632BE2AC41E7A0DC70581 /* CodeScanner.swift */; };
@@ -103,6 +105,8 @@
 		06288D264C745C58E5EB1C90 /* RoutinesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutinesView.swift; sourceTree = "<group>"; };
 		07902B99199E56E3EE6BF684 /* QuietKeys.m4a */ = {isa = PBXFileReference; path = QuietKeys.m4a; sourceTree = "<group>"; };
 		0EE6D8E1118222ACD1CEA995 /* SoftStartAlarm.caf */ = {isa = PBXFileReference; path = SoftStartAlarm.caf; sourceTree = "<group>"; };
+		16109634E1F4E1B84A9DAA7E /* WakeComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeComparison.swift; sourceTree = "<group>"; };
+		1DFA47D2A6F6DBBAC3D2340E /* WakeComparisonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeComparisonView.swift; sourceTree = "<group>"; };
 		1FFA4861481823A46AD9F75D /* MorningGroove.m4a */ = {isa = PBXFileReference; path = MorningGroove.m4a; sourceTree = "<group>"; };
 		2ADBD952D6594D981D0A4E1B /* RiseAndShineAlarm.caf */ = {isa = PBXFileReference; path = RiseAndShineAlarm.caf; sourceTree = "<group>"; };
 		2CBB3824386AB9676CF6C93D /* WakeAlarmActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeAlarmActivity.swift; sourceTree = "<group>"; };
@@ -192,6 +196,8 @@
 				CF1661F00BD9C0D65AB3042F /* SettingsView.swift */,
 				83C6B5D9F3CA247F4074BD13 /* Theme.swift */,
 				4F61CF4B90F02F2BEB201202 /* ToneLibrary.swift */,
+				16109634E1F4E1B84A9DAA7E /* WakeComparison.swift */,
+				1DFA47D2A6F6DBBAC3D2340E /* WakeComparisonView.swift */,
 				53E6F2B614B4535CE1B2E5C4 /* WakeMetadata.swift */,
 				4A8644623A4C4C97AC6F5B48 /* WakeMeUpApp.swift */,
 				9DE80ECE761AE8F17226BDB9 /* WakeShortcuts.swift */,
@@ -453,6 +459,8 @@
 				6D22D7145C8D618B1657F629 /* SettingsView.swift in Sources */,
 				EBE076C4CBCD6C015B3FB677 /* Theme.swift in Sources */,
 				B15BA76F6D10F6B858B95E47 /* ToneLibrary.swift in Sources */,
+				0E1C67056F1F899B1C1C1CB0 /* WakeComparison.swift in Sources */,
+				035B15F985E166E9E1D313CD /* WakeComparisonView.swift in Sources */,
 				D0D21C47AA7B3149B1539ACD /* WakeMeUpApp.swift in Sources */,
 				8B5B2B9E666ECB61379B2071 /* WakeMetadata.swift in Sources */,
 				4B2815C07C3545C1B63BA92B /* WakeShortcuts.swift in Sources */,
@@ -575,7 +583,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = HBD3XXQK45;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -720,7 +728,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = HBD3XXQK45;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
