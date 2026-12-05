@@ -14,7 +14,7 @@
     "date": "2026-11-06",
     "changes": 13,
     "track": "production",
-    "playConsoleStatus": "Se examinează",
+    "playConsoleStatus": "Publicată",
     "details": "https://play.google.com/console/u/0/developers/8359156760975569195/app/4973065070220225662/publishing/submission-activity/1/details"
   },
   "contentRating": {
@@ -89,11 +89,12 @@
     "evidence": "GooglePlay/weekly-creation-limit.jpg",
     "resolved": "2026-11-06"
   },
-  "pendingRevision": {
+  "publicListing": "https://play.google.com/store/apps/details?id=com.oanarinaldi.wakemeup",
+  "reviewRevision": {
     "versionName": "1.0",
     "versionCode": 3,
-    "status": "Release saved and ready to send for review",
-    "submitted": false,
+    "status": "production-in-review",
+    "submitted": true,
     "bundle": {
       "package": "com.oanarinaldi.wakemeup",
       "versionName": "1.0",
@@ -102,7 +103,9 @@
       "bytes": 31789092,
       "billingPublicKeyConfigured": true,
       "reviewAccessConfigured": true,
-      "candidateOnly": false
+      "candidateOnly": false,
+      "filename": "WakeMeUp-1.0-3.aab",
+      "playProcessed": true
     },
     "validation": {
       "coreTestsPassed": 10,
@@ -111,7 +114,12 @@
       "aabSignature": "verified"
     },
     "releasePreview": "https://play.google.com/console/u/0/developers/8359156760975569195/app/4973065070220225662/tracks/4697389803168780382/releases/2/review",
-    "track": "production"
-  },
-  "publicListing": "https://play.google.com/store/apps/details?id=com.oanarinaldi.wakemeup"
+    "track": "production",
+    "submissionID": 2,
+    "submittedAtLocal": "2026-12-05 23:22",
+    "timezone": "Europe/Bucharest",
+    "playConsoleStatus": "Se examinează",
+    "submittedChangeCount": 1,
+    "details": "https://play.google.com/console/u/0/developers/8359156760975569195/app/4973065070220225662/publishing/submission-activity/2/details"
+  }
 }
