@@ -18,6 +18,7 @@ android {
  buildTypes { release { signingConfig = signingConfigs.findByName("upload"); isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
 }
 dependencies {
+ constraints { implementation("androidx.fragment:fragment:1.9.1") }
  implementation("androidx.activity:activity:1.13.0")
  implementation("androidx.webkit:webkit:1.15.0")
  implementation("com.android.billingclient:billing:8.3.0")
